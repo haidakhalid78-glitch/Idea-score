@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IdeaScore — قيّم فكرة منتجك الرقمي في ثوانٍ</title>
+  <meta name="description" content="أداة مجانية تقيّم أفكار المنتجات الرقمية تلقائيًا. احصل على تحليل سريع + تقرير PDF مفصل مع خطة تنفيذ ونصائح تسويق.">
+  <meta name="keywords" content="تقييم فكرة منتج, digital product idea validation, IdeaScore, أبحاث السوق, منتج رقمي">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['IBM Plex Sans Arabic', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'IBM Plex Sans Arabic', sans-serif; }
+    .lang-en { font-family: 'Inter', sans-serif; direction: ltr; }
+    .score-circle {
+      background: conic-gradient(#0ea5e9 calc(var(--score) * 1%), #e2e8f0 0);
+    }
+    .fade-in { animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .loader {
+      border: 3px solid #e2e8f0;
+      border-top: 3px solid #0ea5e9;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold text-lg">IS</div>
+        <span class="text-xl font-bold text-brand-900">IdeaScore</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="langToggle" class="text-sm font-medium text-slate-600 hover:text-brand-600 px-3 py-1.5 rounded-lg hover:bg-slate-100 transition">
+          FR / EN
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-10">
+    <!-- Hero -->
+    <section id="hero" class="text-center mb-12">
+      <h1 class="text-3xl md:text-5xl font-bold text-slate-900 mb-4 leading-tight">
+        قيّم فكرة منتجك الرقمي<br>
+        <span class="text-brand-600">قبل ما تضيع وقتك</span>
+      </h1>
+      <p class="text-lg text-slate-600 max-w-2xl mx-auto mb-8">
+        أداة ذكية تحلل فكرتك في ثوانٍ: الجمهور، المشكلة، البدائل، نقاط التميز، ودرجة قابلية البيع من 10.
+      </p>
+    </section>
+
+    <!-- Input Card -->
+    <section id="inputSection" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-10">
+      <label for="ideaInput" class="block text-sm font-semibold text-slate-700 mb-2">
+        اكتب فكرة منتجك الرقمي بوضوح
+      </label>
+      <textarea
+        id="ideaInput"
+        rows="5"
+        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 outline-none transition text-base resize-y"
+        placeholder="مثال: تطبيق يساعد أصحاب المتاجر الصغيرة في المغرب على إدارة المخزون والطلبات عبر واتساب..."
+      ></textarea>
+      <div class="mt-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+        <p class="text-xs text-slate-500">كل ما كانت الفكرة أوضح، التحليل أدق. (عربي / فرنسي / إنجليزي)</p>
+        <button
+          id="analyzeBtn"
+          class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-semibold px-8 py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm"
+        >
+          <span>حلّل الفكرة مجانًا</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading -->
+    <div id="loading" class="hidden text-center py-16">
+      <div class="loader mx-auto mb-4"></div>
+      <p class="text-slate-600 font-medium">جاري تحليل الفكرة كخبير أبحاث سوق...</p>
+    </div>
+
+    <!-- Results -->
+    <section id="results" class="hidden fade-in">
+      <!-- Score -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 mb-6 flex flex-col md:flex-row items-center gap-6">
+        <div class="relative w-28 h-28 flex-shrink-0">
+          <div class="score-circle w-full h-full rounded-full flex items-center justify-center" style="--score: 70">
+            <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center">
+              <span id="scoreValue" class="text-3xl font-bold text-brand-700">7</span>
+            </div>
+          </div>
+        </div>
+        <div class="text-center md:text-right flex-1">
+          <h2 class="text-xl font-bold text-slate-900 mb-1">درجة قابلية البيع</h2>
+          <p id="scoreReason" class="text-slate-600 text-sm leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 6 Questions -->
+      <div class="space-y-4 mb-8" id="analysisCards"></div>
+
+      <!-- Upsell -->
+      <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-2xl p-6 md:p-8 text-white">
+        <h3 class="text-xl font-bold mb-2">هل تريد التحليل الكامل + خطة التنفيذ؟</h3>
+        <p class="text-brand-100 mb-5 text-sm leading-relaxed">
+          التقرير المفصل (PDF) يحتوي على: تحليل أعمق، نقاط قوة/ضعف، خطة تنفيذ خطوة بخطوة، أفكار تسويق جاهزة، وتوصيات مخصصة للسوق المغربي/الفرنسي.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="generatePdfBtn" class="bg-white text-brand-700 font-semibold px-6 py-3 rounded-xl hover:bg-brand-50 transition flex-1 sm:flex-none">
+            حمّل تقرير PDF مجاني (نسخة أساسية)
+          </button>
+          <a id="payhipLink" href="https://payhip.com/b/YOUR_PRODUCT_ID" target="_blank" rel="noopener"
+             class="bg-brand-900/40 hover:bg-brand-900/60 text-white font-semibold px-6 py-3 rounded-xl transition text-center border border-white/20">
+            اشترِ التقرير الكامل — 49 درهم / 9€
+          </a>
+        </div>
+        <p class="text-xs text-brand-200 mt-3">بعد الشراء على Payhip يصلك الملف فورًا. غيّر الرابط في الكود برقم منتجك.</p>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="mt-16 grid md:grid-cols-3 gap-6 text-center">
+      <div class="bg-white rounded-xl p-6 border border-slate-200">
+        <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center mx-auto mb-3 font-bold">1</div>
+        <h3 class="font-semibold mb-1">اكتب الفكرة</h3>
+        <p class="text-sm text-slate-500">صف منتجك الرقمي بوضوح في بضعة أسطر</p>
+      </div>
+      <div class="bg-white rounded-xl p-6 border border-slate-200">
+        <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center mx-auto mb-3 font-bold">2</div>
+        <h3 class="font-semibold mb-1">احصل على التحليل</h3>
+        <p class="text-sm text-slate-500">6 إجابات + درجة من 10 في ثوانٍ</p>
+      </div>
+      <div class="bg-white rounded-xl p-6 border border-slate-200">
+        <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center mx-auto mb-3 font-bold">3</div>
+        <h3 class="font-semibold mb-1">قرر بثقة</h3>
+        <p class="text-sm text-slate-500">أو اشترِ التقرير الكامل وخطة التنفيذ</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 mt-16 py-8 text-center text-sm text-slate-500">
+    <p>IdeaScore — صُنع بحب لرواد الأعمال في المغرب والعالم العربي 🇲🇦</p>
+    <p class="mt-1">النسخة المجانية تعمل محليًا. للذكاء الاصطناعي الحقيقي أضف Cloudflare Workers AI (انظر README)</p>
+  </footer>
+
+  <!-- Hidden content for PDF -->
+  <div id="pdfContent" class="hidden"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

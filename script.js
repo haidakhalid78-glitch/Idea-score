@@ -1,0 +1,253 @@
+// IdeaScore - Client-side analysis engine
+// For production: replace generateAnalysis() with a call to Cloudflare Workers AI or OpenAI/Grok API
+
+const { jsPDF } = window.jspdf;
+
+// ---------- Language support (simple toggle) ----------
+let currentLang = 'ar';
+const translations = {
+  ar: {
+    analyze: 'حلّل الفكرة مجانًا',
+    loading: 'جاري تحليل الفكرة كخبير أبحاث سوق...',
+    scoreTitle: 'درجة قابلية البيع',
+    q1: 'من أكثر شخص قد يشتري هذا المنتج؟',
+    q2: 'ما المشكلة التي يحلها؟',
+    q3: 'لماذا قد يدفع شخص مقابله؟',
+    q4: 'ما البدائل الموجودة حاليًا؟',
+    q5: 'ما الذي يمكن أن يجعل منتجي مختلفًا؟',
+    q6: 'ما أكبر سبب قد يجعل الناس لا يشترونه؟',
+    upsellTitle: 'هل تريد التحليل الكامل + خطة التنفيذ؟',
+    freePdf: 'حمّل تقرير PDF مجاني (نسخة أساسية)',
+    paidBtn: 'اشترِ التقرير الكامل — 49 درهم / 9€',
+  },
+  fr: {
+    analyze: 'Analyser l\'idée gratuitement',
+    loading: 'Analyse de l\'idée en cours (expert market research)...',
+    scoreTitle: 'Score de viabilité commerciale',
+    q1: 'Qui est le plus susceptible d\'acheter ce produit ?',
+    q2: 'Quel problème résout-il ?',
+    q3: 'Pourquoi quelqu\'un paierait-il pour cela ?',
+    q4: 'Quelles alternatives existent actuellement ?',
+    q5: 'Qu\'est-ce qui pourrait rendre mon produit différent ?',
+    q6: 'Quelle est la plus grande raison pour laquelle les gens ne l\'achèteraient pas ?',
+    upsellTitle: 'Vous voulez l\'analyse complète + plan d\'exécution ?',
+    freePdf: 'Télécharger le PDF gratuit (version basique)',
+    paidBtn: 'Acheter le rapport complet — 49 MAD / 9€',
+  }
+};
+
+// ---------- Smart analysis engine (template + heuristics) ----------
+function generateAnalysis(idea) {
+  const text = idea.toLowerCase().trim();
+  const len = text.length;
+
+  // Keyword detection for better personalization
+  const isSaaS = /saas|logiciel|app|application|outil|tool|plateforme|platform|dashboard|crm|erp/.test(text);
+  const isCourse = /cours|formation|course|ebook|guide|template|checklist|pdf|video/.test(text);
+  const isMarketplace = /marketplace|marché|place de marché|annonces|freelance/.test(text);
+  const isLocal = /maroc|morocco|casablanca|rabat|tanger|france|paris|algérie|tunisie|arabe|darija/.test(text);
+  const isB2B = /entreprise|business|b2b|pme|startup|freelance|consultant/.test(text);
+  const isAi = /ia|ai|intelligence artificielle|chatgpt|llm|automatique|auto/.test(text);
+
+  // Score base (heuristic)
+  let score = 6;
+  if (len > 80) score += 1;
+  if (isLocal) score += 0.5;
+  if (isAi) score += 0.5;
+  if (isSaaS || isCourse) score += 0.5;
+  if (text.includes('payhip') || text.includes('pdf') || text.includes('rapport')) score += 0.5;
+  score = Math.min(9.5, Math.max(4, Math.round(score * 2) / 2));
+
+  // Audience
+  let audience = "رواد الأعمال المبتدئون وأصحاب المشاريع الجانبية الذين لديهم فكرة منتج رقمي لكنهم غير متأكدين من جدواها.";
+  if (isB2B) audience = "أصحاب الشركات الصغيرة والمتوسطة، المستقلون، والاستشاريون الذين يبحثون عن أدوات توفر الوقت والمال.";
+  if (isCourse) audience = "الأشخاص الذين يريدون تعلم مهارة جديدة أو حل مشكلة محددة بسرعة، خاصة في الأسواق الناطقة بالعربية أو الفرنسية.";
+  if (isLocal) audience = "رواد الأعمال في المغرب وفرنسا (والمغرب العربي) الذين يفضلون حلولاً محلية أو باللغة العربية/الفرنسية.";
+
+  // Problem
+  let problem = "غياب طريقة سريعة وموضوعية لتقييم جدوى فكرة منتج رقمي قبل استثمار الوقت أو المال في تطويرها.";
+  if (isSaaS) problem = "صعوبة معرفة ما إذا كانت الأداة ستحل فعلاً مشكلة حقيقية لدى العملاء المستهدفين، أم أنها مجرد فكرة جميلة.";
+  if (isCourse) problem = "إنتاج محتوى تعليمي أو رقمي دون التأكد من وجود طلب حقيقي أو استعداد للدفع.";
+
+  // Why pay
+  let whyPay = "لتوفير الوقت، تجنب بناء منتج فاشل، والحصول على تحليل منظم بدل التخمين أو استشارة مكلفة.";
+  if (isAi) whyPay = "لأن التحليل الآلي السريع يوفر ساعات من البحث اليدوي ويعطي نظرة موضوعية قبل الإطلاق.";
+
+  // Alternatives
+  let alternatives = "سؤال ChatGPT أو Claude مباشرة (بدون تنسيق جاهز)، استشاريو أعمال (مكلفون)، أو التجربة المباشرة بدون تحليل مسبق، أو أدوات مثل ScoreApp و IdeaBrowse (غالباً بالإنجليزية وغير مخصصة للسوق المحلي).";
+
+  // Differentiation
+  let diff = "واجهة جاهزة وسريعة (بدل كتابة برومبت)، تقرير PDF قابل للتحميل والمشاركة، وتخصيص محتمل للسوق المغربي/الفرنسي (أمثلة وبيانات محلية).";
+  if (isLocal) diff = "التركيز على السوق المغربي/الفرنسي/العربي مع أمثلة محلية، أسعار بالدرهم واليورو، ودعم اللغة العربية الفصحى والدارجة.";
+
+  // Biggest reason not to buy
+  let notBuy = "الناس قد يعتقدون أنهم يستطيعون الحصول على نفس التحليل مجانًا من ChatGPT، لذلك يجب أن يقدم التقرير المدفوع قيمة واضحة تفوق مجرد الإجابة (خطة تنفيذ ملموسة، أولويات، ونصائح تسويق جاهزة).";
+
+  // Score reason
+  let scoreReason = `الفكرة قابلة للتنفيذ بسرعة وبميزانية منخفضة، وتعتمد على حاجة حقيقية. النقطة الضعيفة الرئيسية هي المنافسة مع الأدوات المجانية (ChatGPT). النجاح يعتمد على جودة التقرير المدفوع وسهولة الاكتشاف (SEO + محتوى مجاني).`;
+  if (score >= 8) scoreReason = "فكرة قوية جدًا: حاجة واضحة، جمهور محدد، وفرصة تمييز جيدة في السوق المحلي. ركز على التسويق والقيمة المضافة للتقرير الكامل.";
+  if (score < 6) scoreReason = "الفكرة تحتاج إلى توضيح أكبر للجمهور والمشكلة. حسّن الوصف وأضف دليلاً على الطلب قبل الاستثمار.";
+
+  return {
+    score,
+    scoreReason,
+    answers: [
+      { q: translations[currentLang].q1, a: audience },
+      { q: translations[currentLang].q2, a: problem },
+      { q: translations[currentLang].q3, a: whyPay },
+      { q: translations[currentLang].q4, a: alternatives },
+      { q: translations[currentLang].q5, a: diff },
+      { q: translations[currentLang].q6, a: notBuy },
+    ],
+    idea: idea
+  };
+}
+
+// ---------- UI ----------
+const ideaInput = document.getElementById('ideaInput');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const loading = document.getElementById('loading');
+const results = document.getElementById('results');
+const analysisCards = document.getElementById('analysisCards');
+const scoreValue = document.getElementById('scoreValue');
+const scoreReason = document.getElementById('scoreReason');
+const generatePdfBtn = document.getElementById('generatePdfBtn');
+const langToggle = document.getElementById('langToggle');
+
+let lastAnalysis = null;
+
+analyzeBtn.addEventListener('click', () => {
+  const idea = ideaInput.value.trim();
+  if (idea.length < 20) {
+    alert(currentLang === 'ar' ? 'الرجاء كتابة وصف أوضح للفكرة (20 حرفًا على الأقل)' : 'Please write a clearer description (at least 20 characters)');
+    return;
+  }
+
+  results.classList.add('hidden');
+  loading.classList.remove('hidden');
+
+  // Simulate thinking time for better UX
+  setTimeout(() => {
+    lastAnalysis = generateAnalysis(idea);
+    renderResults(lastAnalysis);
+    loading.classList.add('hidden');
+    results.classList.remove('hidden');
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 1400);
+});
+
+function renderResults(data) {
+  // Score circle
+  const circle = document.querySelector('.score-circle');
+  circle.style.setProperty('--score', data.score * 10);
+  scoreValue.textContent = data.score;
+  scoreReason.textContent = data.scoreReason;
+
+  // Cards
+  analysisCards.innerHTML = data.answers.map((item, i) => `
+    <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+      <div class="flex items-start gap-3">
+        <span class="flex-shrink-0 w-8 h-8 rounded-lg bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-sm">${i + 1}</span>
+        <div>
+          <h3 class="font-semibold text-slate-900 mb-1.5">${item.q}</h3>
+          <p class="text-slate-600 text-sm leading-relaxed">${item.a}</p>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ---------- PDF Generation (basic free version) ----------
+generatePdfBtn.addEventListener('click', () => {
+  if (!lastAnalysis) return;
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4'
+  });
+
+  const margin = 18;
+  let y = 20;
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const maxWidth = pageWidth - margin * 2;
+
+  // Header
+  doc.setFillColor(14, 165, 233);
+  doc.rect(0, 0, pageWidth, 28, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text('IdeaScore — Rapport d\'évaluation', margin, 18);
+
+  y = 40;
+  doc.setTextColor(30, 41, 59);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'normal');
+
+  // Idea
+  doc.setFont('helvetica', 'bold');
+  doc.text('Idée analysée :', margin, y);
+  y += 7;
+  doc.setFont('helvetica', 'normal');
+  const ideaLines = doc.splitTextToSize(lastAnalysis.idea, maxWidth);
+  doc.text(ideaLines, margin, y);
+  y += ideaLines.length * 5.5 + 8;
+
+  // Score
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(14);
+  doc.text(`Score de viabilité : ${lastAnalysis.score}/10`, margin, y);
+  y += 8;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  const reasonLines = doc.splitTextToSize(lastAnalysis.scoreReason, maxWidth);
+  doc.text(reasonLines, margin, y);
+  y += reasonLines.length * 5 + 10;
+
+  // Questions
+  lastAnalysis.answers.forEach((item, idx) => {
+    if (y > 260) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(14, 165, 233);
+    doc.text(`${idx + 1}. ${item.q}`, margin, y);
+    y += 6;
+    doc.setTextColor(51, 65, 85);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    const lines = doc.splitTextToSize(item.a, maxWidth);
+    doc.text(lines, margin, y);
+    y += lines.length * 5 + 8;
+  });
+
+  // Footer note
+  if (y > 250) {
+    doc.addPage();
+    y = 20;
+  }
+  y += 5;
+  doc.setDrawColor(226, 232, 240);
+  doc.line(margin, y, pageWidth - margin, y);
+  y += 8;
+  doc.setFontSize(9);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Rapport généré par IdeaScore — Version gratuite de base.', margin, y);
+  y += 5;
+  doc.text('Pour le rapport complet (plan d\'exécution + marketing) : achetez sur Payhip.', margin, y);
+
+  doc.save(`IdeaScore-${lastAnalysis.score}.pdf`);
+});
+
+// Language toggle (basic)
+langToggle.addEventListener('click', () => {
+  currentLang = currentLang === 'ar' ? 'fr' : 'ar';
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  // Simple text updates (for full i18n you'd expand this)
+  analyzeBtn.querySelector('span').textContent = translations[currentLang].analyze;
+  langToggle.textContent = currentLang === 'ar' ? 'FR / EN' : 'AR';
+});
