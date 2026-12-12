@@ -1,7 +1,7 @@
 // IdeaScore - Client-side analysis engine
 // For production: replace generateAnalysis() with a call to Cloudflare Workers AI or OpenAI/Grok API
 
-const { jsPDF } = window.jspdf;
+// PDF export uses the browser print engine so Arabic text renders correctly.
 
 // ---------- Language support (simple toggle) ----------
 let currentLang = 'ar';
@@ -167,89 +167,63 @@ function renderResults(data) {
   `).join('');
 }
 
-// ---------- PDF Generation (basic free version) ----------
+// ---------- Accessible PDF export (browser print, Arabic-safe) ----------
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
 generatePdfBtn.addEventListener('click', () => {
   if (!lastAnalysis) return;
 
-  const doc = new jsPDF({
-    orientation: 'portrait',
-    unit: 'mm',
-    format: 'a4'
-  });
-
-  const margin = 18;
-  let y = 20;
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const maxWidth = pageWidth - margin * 2;
-
-  // Header
-  doc.setFillColor(14, 165, 233);
-  doc.rect(0, 0, pageWidth, 28, 'F');
-  doc.setTextColor(255, 255, 255);
-  doc.setFontSize(18);
-  doc.setFont('helvetica', 'bold');
-  doc.text('IdeaScore — Rapport d\'évaluation', margin, 18);
-
-  y = 40;
-  doc.setTextColor(30, 41, 59);
-  doc.setFontSize(11);
-  doc.setFont('helvetica', 'normal');
-
-  // Idea
-  doc.setFont('helvetica', 'bold');
-  doc.text('Idée analysée :', margin, y);
-  y += 7;
-  doc.setFont('helvetica', 'normal');
-  const ideaLines = doc.splitTextToSize(lastAnalysis.idea, maxWidth);
-  doc.text(ideaLines, margin, y);
-  y += ideaLines.length * 5.5 + 8;
-
-  // Score
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(14);
-  doc.text(`Score de viabilité : ${lastAnalysis.score}/10`, margin, y);
-  y += 8;
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  const reasonLines = doc.splitTextToSize(lastAnalysis.scoreReason, maxWidth);
-  doc.text(reasonLines, margin, y);
-  y += reasonLines.length * 5 + 10;
-
-  // Questions
-  lastAnalysis.answers.forEach((item, idx) => {
-    if (y > 260) {
-      doc.addPage();
-      y = 20;
-    }
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
-    doc.setTextColor(14, 165, 233);
-    doc.text(`${idx + 1}. ${item.q}`, margin, y);
-    y += 6;
-    doc.setTextColor(51, 65, 85);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    const lines = doc.splitTextToSize(item.a, maxWidth);
-    doc.text(lines, margin, y);
-    y += lines.length * 5 + 8;
-  });
-
-  // Footer note
-  if (y > 250) {
-    doc.addPage();
-    y = 20;
+  const reportWindow = window.open('', '_blank');
+  if (!reportWindow) {
+    alert(currentLang === 'ar'
+      ? 'يرجى السماح بالنوافذ المنبثقة لتنزيل التقرير.'
+      : 'Please allow pop-ups to print or save your report.');
+    return;
   }
-  y += 5;
-  doc.setDrawColor(226, 232, 240);
-  doc.line(margin, y, pageWidth - margin, y);
-  y += 8;
-  doc.setFontSize(9);
-  doc.setTextColor(100, 116, 139);
-  doc.text('Rapport généré par IdeaScore — Version gratuite de base.', margin, y);
-  y += 5;
-  doc.text('Pour le rapport complet (plan d\'exécution + marketing) : achetez sur Payhip.', margin, y);
 
-  doc.save(`IdeaScore-${lastAnalysis.score}.pdf`);
+  const isArabic = currentLang === 'ar';
+  const direction = isArabic ? 'rtl' : 'ltr';
+  const title = isArabic ? 'تقرير تقييم الفكرة — IdeaScore' : 'IdeaScore — Rapport d’évaluation';
+  const scoreLabel = isArabic ? 'درجة قابلية البيع' : 'Score de viabilité commerciale';
+  const ideaLabel = isArabic ? 'الفكرة التي تم تحليلها' : 'Idée analysée';
+  const disclaimer = isArabic
+    ? 'هذا التقييم آلي واستدلالي، وليس دراسة سوق ميدانية أو ضمانًا للنجاح التجاري.'
+    : 'Cette évaluation est heuristique et automatisée ; elle ne remplace pas une étude de marché ni ne garantit le succès commercial.';
+
+  const cards = lastAnalysis.answers.map((item, i) => `
+    <section class="answer">
+      <h2>${i + 1}. ${escapeHtml(item.q)}</h2>
+      <p>${escapeHtml(item.a)}</p>
+    </section>`).join('');
+
+  reportWindow.document.write(`<!doctype html>
+<html lang="${isArabic ? 'ar' : 'fr'}" dir="${direction}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{font-family:'IBM Plex Sans Arabic',Inter,Arial,sans-serif;color:#1e293b;max-width:820px;margin:0 auto;padding:36px;line-height:1.8}
+header{background:#075985;color:white;padding:24px;border-radius:14px;margin-bottom:24px}h1{margin:0 0 8px;font-size:25px}
+.score{font-size:22px;font-weight:700;color:#0369a1;margin:20px 0}.idea{white-space:pre-wrap;background:#f1f5f9;padding:16px;border-radius:10px}
+.answer{border-bottom:1px solid #e2e8f0;padding:12px 0;break-inside:avoid}.answer h2{font-size:16px;color:#0369a1;margin:0 0 5px}.answer p{margin:0}
+footer{margin-top:30px;padding-top:14px;border-top:1px solid #cbd5e1;color:#64748b;font-size:12px}
+@media print{body{padding:0}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}.answer{break-inside:avoid}}
+</style></head><body>
+<header><h1>${escapeHtml(title)}</h1><div>${escapeHtml(scoreLabel)}: ${escapeHtml(lastAnalysis.score)}/10</div></header>
+<h2>${escapeHtml(ideaLabel)}</h2><div class="idea">${escapeHtml(lastAnalysis.idea)}</div>
+<div class="score">${escapeHtml(scoreLabel)}: ${escapeHtml(lastAnalysis.score)}/10</div>
+${cards}
+<footer>${escapeHtml(disclaimer)}<br>IdeaScore</footer>
+<script>window.addEventListener('load',()=>window.print());<\/script>
+</body></html>`);
+  reportWindow.document.close();
 });
 
 // Language toggle (basic)
