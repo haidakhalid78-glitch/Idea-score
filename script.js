@@ -114,6 +114,16 @@ const scoreReason = document.getElementById('scoreReason');
 const generatePdfBtn = document.getElementById('generatePdfBtn');
 const langToggle = document.getElementById('langToggle');
 
+// Add the real Payhip product URL after publishing the paid PDF.
+const PAYHIP_PRODUCT_URL = '';
+const payhipLink = document.getElementById('payhipLink');
+const payhipStatus = document.getElementById('payhipStatus');
+if (PAYHIP_PRODUCT_URL && /^https:\/\/payhip\.com\/b\/[A-Za-z0-9]+$/.test(PAYHIP_PRODUCT_URL)) {
+  payhipLink.href = PAYHIP_PRODUCT_URL;
+  payhipLink.hidden = false;
+  payhipStatus.textContent = 'بعد الشراء على Payhip، يتم تسليم الملف الرقمي وفق إعدادات المنتج.';
+}
+
 let lastAnalysis = null;
 
 analyzeBtn.addEventListener('click', () => {
