@@ -1,126 +1,48 @@
-# IdeaScore 🚀
+# IdeaScore — Validate a digital product idea before building
 
-**أداة ويب بسيطة تقيّم أفكار المنتجات الرقمية تلقائيًا**
+IdeaScore is a lightweight, browser-based idea-validation tool for Arabic- and French-speaking founders. It asks for a product idea and produces a **heuristic first-pass assessment** with a score and six structured sections.
 
-- تحليل مجاني فوري (6 أسئلة + درجة من 10)
-- تقرير PDF أساسي قابل للتحميل
-- رابط لشراء التقرير الكامل المفصل عبر Payhip
-- مصممة للسوق المغربي / الفرنسي / العربي
+> **Important:** this is a rules-based helper, not an AI market-research engine. Its score is directional only; it does not use live market data, customer interviews, or verified competitor pricing. Never present its score as a guarantee of demand or revenue.
 
----
+## Current implementation
 
-## الملفات
+- Static HTML/CSS/JavaScript; no server or API key required.
+- Arabic-first interface with a basic Arabic/French toggle.
+- Rules-based audience/problem/differentiation prompts.
+- Browser print-to-PDF export (uses the browser's font engine so Arabic can render).
+- Optional Payhip checkout link. The link remains hidden until a real product URL is configured.
 
-| ملف | الوظيفة |
-|-----|---------|
-| `index.html` | الواجهة الرئيسية (RTL + Tailwind) |
-| `script.js` | محرك التحليل + توليد PDF |
-| `README.md` | هذا الملف |
+## Run locally
 
----
+Open `index.html` in a modern browser. The page loads Tailwind, fonts, and jsPDF-related assets from CDNs, so an internet connection is needed for the full styling. The report export uses the browser's print dialog: choose **Save as PDF**.
 
-## كيف تشغّلها محليًا (الآن)
+## Configure a real paid offer
 
-1. افتح المجلد `ideascore`
-2. افتح `index.html` في المتصفح (أو استخدم Live Server)
-3. اكتب أي فكرة منتج رقمي وجرب التحليل
+1. Create and publish the paid digital product in your own Payhip account.
+2. Upload a complete deliverable (not a placeholder). Suggested offer: **Personalized Idea Validation Pack** containing:
+   - a detailed SWOT and risk review;
+   - a customer interview script (10 questions);
+   - a competitor/alternative research worksheet;
+   - a 30-day validation plan with measurable milestones;
+   - three positioning options and five organic marketing experiments.
+3. Copy the published product URL. It must have the form `https://payhip.com/b/PRODUCTCODE`.
+4. In `script.js`, set `PAYHIP_PRODUCT_URL` to that exact URL and commit the change.
+5. Test the checkout link and the delivery file in a logged-out browser before sharing it.
 
-النسخة الحالية تعمل **بدون أي API** (تحليل ذكي قائم على القواعد + قوالب). هذا كافٍ للإطلاق الأول وجمع feedback.
+**No checkout is active by default.** No payment account, product, or sale is created by this repository. Do not add payment credentials or API secrets to client-side code.
 
----
+## Deployment
 
-## النشر المجاني (GitHub Pages أو Cloudflare Pages)
+Use a static hosting provider whose terms explicitly permit the intended commercial use. GitHub Pages is suitable for project documentation and demos, but GitHub states it is not intended as free hosting for a commercial online business, ecommerce site, or commercial SaaS. See the official [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-### الطريقة الأسهل — GitHub Pages
+For a production checkout, use Payhip's hosted checkout; do not collect card details on this static page. A static deployment alone does not configure payments.
 
-1. أنشئ مستودع جديد على GitHub باسم `ideascore` (أو أي اسم)
-2. ارفع الملفات الثلاثة
-3. Settings → Pages → Source: Deploy from branch `main` / root
-4. بعد دقيقة يصير عندك رابط: `https://USERNAME.github.io/ideascore`
+## Privacy and security
 
-### Cloudflare Pages (موصى به)
+- The current app processes the idea in the visitor's browser and does not need to transmit it to a server.
+- Do not add analytics or persistence without a clear privacy notice.
+- Keep provider secrets on a server-side environment only; never embed them in `script.js`.
 
-1. اربط حساب GitHub بـ Cloudflare Pages
-2. اختر المستودع → Framework preset: None → Build command فارغ → Output directory: `/`
-3. Deploy
+## Repository
 
----
-
-## إضافة الذكاء الاصطناعي الحقيقي (Cloudflare Workers AI)
-
-الـ free tier لـ Workers AI ممتاز لهذا الاستخدام.
-
-1. أنشئ Cloudflare Worker أو Pages Function
-2. استدعِ نموذج مثل `@cf/meta/llama-3.1-8b-instruct` أو `@cf/qwen/qwen1.5-14b-chat-awq`
-3. أرسل البرومبت التالي:
-
-```
-أنت خبير أبحاث سوق متخصص في المنتجات الرقمية.
-حلل الفكرة التالية بنفس الهيكل تمامًا:
-
-1. من أكثر شخص قد يشتري هذا المنتج؟
-2. ما المشكلة التي يحلها؟
-3. لماذا قد يدفع شخص مقابله؟
-4. ما البدائل الموجودة حاليًا؟
-5. ما الذي يمكن أن يجعل منتجي مختلفًا؟
-6. ما أكبر سبب قد يجعل الناس لا يشترونه؟
-
-ثم أعطِ درجة من 10 لقابلية البيع مع شرح مختصر.
-
-الفكرة:
-"""
-{IDEA}
-"""
-
-أجب بالعربية الفصحى الواضحة والمهنية.
-```
-
-4. في `script.js` استبدل دالة `generateAnalysis` بـ `fetch` إلى الـ Function.
-
----
-
-## إعداد Payhip للتقرير المدفوع
-
-1. أنشئ حساب مجاني على [Payhip.com](https://payhip.com)
-2. Products → Add new product → Digital Product
-3. ارفع ملف PDF نموذجي (يمكنك توليد واحد من الموقع نفسه ثم تحسينه)
-4. ضع السعر: 49 MAD أو 9 EUR
-5. انسخ رابط المنتج واستبدله في `index.html` مكان:
-   ```html
-   href="https://payhip.com/b/YOUR_PRODUCT_ID"
-   ```
-
-نصيحة: اجعل التقرير المدفوع يحتوي على:
-- تحليل SWOT
-- خطة تنفيذ 30/60/90 يوم
-- 5 أفكار تسويق جاهزة (محتوى، SEO، مجموعات فيسبوك/تيليجرام مغربية)
-- قائمة أدوات مجانية للبناء
-- تقدير تكلفة الإطلاق
-
----
-
-## تحسينات مقترحة بعد الإطلاق
-
-- [ ] إضافة Cloudflare Workers AI للتحليل الحقيقي
-- [ ] حفظ النتائج في localStorage أو D1
-- [ ] نسخة فرنسية كاملة
-- [ ] صفحة هبوط منفصلة بالعربية والفرنسية
-- [ ] تتبع التحويلات (Plausible أو Cloudflare Analytics)
-- [ ] SEO: مقالات قصيرة مثل "كيف تقيّم فكرة منتج رقمي قبل بنائه"
-
----
-
-## الترخيص
-
-استخدمها بحرية لأي مشروع شخصي أو تجاري.  
-صُنعت خصيصًا لرواد الأعمال في المغرب والعالم العربي.
-
----
-
-**الخطوة التالية الآن:**  
-1. افتح `index.html` وجرب  
-2. ارفع على GitHub Pages  
-3. أنشئ منتج Payhip  
-4. شارك الرابط في مجموعات ريادة الأعمال المغربية  
-
-بالتوفيق! 💪
+https://github.com/haidakhalid78-glitch/Idea-score
