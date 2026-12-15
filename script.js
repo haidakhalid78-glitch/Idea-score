@@ -22,7 +22,7 @@ const translations = {
   },
   fr: {
     analyze: 'Analyser l\'idée gratuitement',
-    loading: 'Analyse de l\'idée en cours (expert market research)...',
+    loading: 'Préparation d’une première évaluation heuristique...',
     scoreTitle: 'Score de viabilité commerciale',
     q1: 'Qui est le plus susceptible d\'acheter ce produit ?',
     q2: 'Quel problème résout-il ?',
