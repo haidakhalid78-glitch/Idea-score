@@ -8,7 +8,7 @@ let currentLang = 'ar';
 const translations = {
   ar: {
     analyze: 'حلّل الفكرة مجانًا',
-    loading: 'جاري تحليل الفكرة كخبير أبحاث سوق...',
+    loading: 'جاري إعداد تقييم أولي قائم على قواعد ثابتة...',
     scoreTitle: 'درجة قابلية البيع',
     q1: 'من أكثر شخص قد يشتري هذا المنتج؟',
     q2: 'ما المشكلة التي يحلها؟',
@@ -18,7 +18,7 @@ const translations = {
     q6: 'ما أكبر سبب قد يجعل الناس لا يشترونه؟',
     upsellTitle: 'هل تريد التحليل الكامل + خطة التنفيذ؟',
     freePdf: 'حمّل تقرير PDF مجاني (نسخة أساسية)',
-    paidBtn: 'اشترِ التقرير الكامل — 49 درهم / 9€',
+    paidBtn: 'اشترِ التقرير المخصص — 18€',
   },
   fr: {
     analyze: 'Analyser l\'idée gratuitement',
@@ -32,7 +32,7 @@ const translations = {
     q6: 'Quelle est la plus grande raison pour laquelle les gens ne l\'achèteraient pas ?',
     upsellTitle: 'Vous voulez l\'analyse complète + plan d\'exécution ?',
     freePdf: 'Télécharger le PDF gratuit (version basique)',
-    paidBtn: 'Acheter le rapport complet — 49 MAD / 9€',
+    paidBtn: 'Commander le rapport personnalisé — 18 €',
   }
 };
 
