@@ -1,4 +1,29 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Rapport de validation approfondi et plan d’action personnalisé — commande ponctuelle à 18 € via PayPal."><title>IdeaScore — Commander</title>
-<style>body{margin:0;background:#f3f6fb;color:#172033;font:16px/1.6 system-ui,sans-serif}.wrap{width:min(680px,calc(100% - 32px));margin:8vh auto}.card{background:#fff;border:1px solid #dce4ef;border-radius:20px;padding:30px;box-shadow:0 16px 45px #17203312}h1{margin:0 0 8px;font-size:clamp(2rem,6vw,2.8rem)}.muted{color:#617086}.price{font-size:2rem;font-weight:800;margin:18px 0}.pay{display:inline-block;background:#073b75;color:white;text-decoration:none;font-weight:750;padding:14px 22px;border-radius:10px}.pay:hover{background:#052e5c}.fine{font-size:13px;color:#66758a;margin-top:20px}.back{display:inline-block;margin-top:18px;color:#075eaa}</style></head>
-<body><main class="wrap"><section class="card"><p class="muted">IdeaScore</p><h1>Commander le service</h1><p>Rapport de validation approfondi et plan d’action personnalisé</p><div class="price">18 € <span class="muted" style="font-size:14px;font-weight:500">paiement unique</span></div><a class="pay" href="https://www.paypal.com/ncp/payment/AXM8E7NNWD57Y" target="_blank" rel="noopener noreferrer">Payer 18 € avec PayPal</a><p class="fine">Le paiement est traité par PayPal. Après paiement, conservez votre reçu et contactez le vendeur en indiquant le projet et le service commandé. La livraison est organisée après confirmation du paiement et validation du périmètre. Aucun abonnement récurrent n’est proposé sur cette page. Les délais et livrables sont confirmés avant le début du travail.</p><a class="back" href="index.html">← Retour</a></section></main></body></html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Analyse personnalisée d'une idée de produit et plan de validation — commande ponctuelle à 18 € via PayPal."><title>IdeaScore — Analyse personnalisée</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#172033;font:16px/1.6 system-ui,sans-serif}.wrap{width:min(720px,calc(100% - 32px));margin:6vh auto 48px}.card{background:#fff;border:1px solid #dce4ef;border-radius:20px;padding:clamp(20px,5vw,32px);box-shadow:0 16px 45px #17203312}h1{margin:0 0 8px;font-size:clamp(2rem,6vw,2.8rem)}h2{font-size:1.2rem;margin:28px 0 10px}.muted,.fine{color:#617086}.price{font-size:2rem;font-weight:800;margin:18px 0}.pay{display:inline-block;background:#073b75;color:white;text-decoration:none;font-weight:750;padding:14px 22px;border-radius:10px}.fine{font-size:13px;margin-top:18px}li{margin:7px 0}form{display:grid;gap:12px;margin-top:16px}label{font-weight:650;font-size:14px}input,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}textarea{min-height:120px}button{border:0;border-radius:10px;padding:14px;background:#0369a1;color:white;font-weight:750;font-size:16px;cursor:pointer}.back{display:inline-block;margin-top:20px;color:#075eaa}
+</style></head><body><main class="wrap"><section class="card">
+<p class="muted">IdeaScore · Service de validation</p><h1>Analyse personnalisée de votre idée</h1>
+<p>Transformez votre première évaluation gratuite en un plan concret pour tester votre idée avant de construire le produit.</p>
+<div class="price">18 € <span class="muted" style="font-size:14px;font-weight:500">paiement unique</span></div>
+<a class="pay" href="https://www.paypal.com/ncp/payment/AXM8E7NNWD57Y" target="_blank" rel="noopener noreferrer">Payer 18 € avec PayPal</a>
+<h2>Livrables inclus</h2><ul>
+<li>Relecture de votre idée, de votre cible et du problème visé.</li>
+<li>Analyse structurée des alternatives et des risques à tester.</li>
+<li>Plan de validation sur 30 jours avec entretiens et expériences simples.</li>
+<li>Proposition de positionnement, d'offre initiale et de premiers messages de prospection.</li>
+<li>Rapport récapitulatif personnalisé au format PDF.</li>
+</ul>
+<p class="fine">Il s’agit d’une prestation réalisée manuellement après vérification du paiement et réception de votre brief. Le score gratuit est heuristique : il ne constitue ni une étude de marché, ni une prévision de revenus, ni une garantie de succès. Aucun abonnement n’est proposé. Ne partagez pas d’informations confidentielles ou de secrets commerciaux dans le formulaire.</p>
+<h2>Après paiement : envoyer votre brief</h2>
+<form name="ideascore-paid-order" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+<input type="hidden" name="form-name" value="ideascore-paid-order"><p hidden><label>Ne pas remplir <input name="bot-field"></label></p>
+<label for="customer">Nom</label><input id="customer" name="nom" maxlength="100" required>
+<label for="email">E-mail de livraison</label><input id="email" name="email" type="email" maxlength="160" required>
+<label for="reference">Référence de transaction PayPal</label><input id="reference" name="paypal-reference" maxlength="100" required>
+<label for="idea">Votre idée et votre clientèle cible (sans information confidentielle)</label><textarea id="idea" name="brief-idee" maxlength="2500" required></textarea>
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:400"><input type="checkbox" name="consentement" value="oui" required style="width:auto;margin-top:5px">J’accepte que ces informations soient utilisées pour préparer et livrer cette prestation.</label>
+<button type="submit">Envoyer mon brief</button></form>
+<p class="fine">Ce formulaire nécessite Netlify Forms activé sur l’hébergement. Vérifiez le formulaire et les soumissions dans le tableau de bord après déploiement. Le rapport n’est pas livré automatiquement : la commande est traitée après contrôle manuel du paiement.</p>
+<a class="back" href="index.html">← Retour à IdeaScore</a>
+</section></main></body></html>
