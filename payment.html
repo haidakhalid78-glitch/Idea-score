@@ -6,7 +6,7 @@
 <p class="muted">IdeaScore · Service de validation</p><h1>Analyse personnalisée de votre idée</h1>
 <p>Transformez votre première évaluation gratuite en un plan concret pour tester votre idée avant de construire le produit.</p>
 <div class="price">18 € <span class="muted" style="font-size:14px;font-weight:500">paiement unique</span></div>
-<a class="pay" href="https://www.paypal.com/ncp/payment/AXM8E7NNWD57Y" target="_blank" rel="noopener noreferrer">Payer 18 € avec PayPal</a>
+<span class="pay" style="background:#64748b;cursor:not-allowed">Paiement en pause — canal de livraison à configurer</span>
 <h2>Livrables inclus</h2><ul>
 <li>Relecture de votre idée, de votre cible et du problème visé.</li>
 <li>Analyse structurée des alternatives et des risques à tester.</li>
@@ -15,15 +15,6 @@
 <li>Rapport récapitulatif personnalisé au format PDF.</li>
 </ul>
 <p class="fine">Il s’agit d’une prestation réalisée manuellement après vérification du paiement et réception de votre brief. Le score gratuit est heuristique : il ne constitue ni une étude de marché, ni une prévision de revenus, ni une garantie de succès. Aucun abonnement n’est proposé. Ne partagez pas d’informations confidentielles ou de secrets commerciaux dans le formulaire.</p>
-<h2>Après paiement : envoyer votre brief</h2>
-<form name="ideascore-paid-order" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-<input type="hidden" name="form-name" value="ideascore-paid-order"><p hidden><label>Ne pas remplir <input name="bot-field"></label></p>
-<label for="customer">Nom</label><input id="customer" name="nom" maxlength="100" required>
-<label for="email">E-mail de livraison</label><input id="email" name="email" type="email" maxlength="160" required>
-<label for="reference">Référence de transaction PayPal</label><input id="reference" name="paypal-reference" maxlength="100" required>
-<label for="idea">Votre idée et votre clientèle cible (sans information confidentielle)</label><textarea id="idea" name="brief-idee" maxlength="2500" required></textarea>
-<label style="display:flex;gap:9px;align-items:flex-start;font-weight:400"><input type="checkbox" name="consentement" value="oui" required style="width:auto;margin-top:5px">J’accepte que ces informations soient utilisées pour préparer et livrer cette prestation.</label>
-<button type="submit">Envoyer mon brief</button></form>
-<p class="fine">Ce formulaire nécessite Netlify Forms activé sur l’hébergement. Vérifiez le formulaire et les soumissions dans le tableau de bord après déploiement. Le rapport n’est pas livré automatiquement : la commande est traitée après contrôle manuel du paiement.</p>
+<div class="fine" style="padding:14px;background:#fff7e6;border-left:4px solid #d69e36;border-radius:8px"><strong>Commande non ouverte pour le moment.</strong> Le site n’a pas encore de canal de contact et de transmission des livrables vérifié. Le paiement sera réactivé après configuration et test de ce parcours. Ne transmettez aucune donnée confidentielle.</div>
 <a class="back" href="index.html">← Retour à IdeaScore</a>
 </section></main></body></html>
