@@ -8,6 +8,26 @@
 <div class="price">18 € <span class="muted" style="font-size:14px;font-weight:500">paiement unique</span></div>
 <a class="pay" href="https://www.paypal.com/ncp/payment/AXM8E7NNWD57Y" target="_blank" rel="noopener noreferrer">Payer 18 € avec PayPal</a>
 <p class="fine">Après paiement, envoyez votre brief et la référence PayPal à <a href="mailto:Cleanerfootprint@gmail.com?subject=Commande%20IdeaScore%20%E2%80%94%20brief%20et%20r%C3%A9f%C3%A9rence&body=Bonjour%2C%0A%0AVoici%20mon%20brief%20IdeaScore%20%3A%0A%0AId%C3%A9e%20%3A%0ACible%20%3A%0AMarch%C3%A9%20vis%C3%A9%20%3A%0AObjectif%20%3A%0AR%C3%A9f%C3%A9rence%20de%20transaction%20PayPal%20%3A%0A%0AMerci.">Cleanerfootprint@gmail.com</a>. La prestation commence après vérification manuelle du paiement. Ne transmettez aucun mot de passe ni donnée bancaire.</p>
+<h2>Après paiement : transmettre votre brief</h2>
+<p class="fine">Remplissez les champs après le règlement. Le bouton prépare un e-mail sur votre appareil ; vérifiez qu’il est bien envoyé. La commande est traitée manuellement après vérification du paiement.</p>
+<form id="ideaBriefForm">
+<label for="idea">Votre idée (sans secret commercial)</label><textarea id="idea" name="idee" maxlength="2000" required placeholder="Décrivez votre produit ou service."></textarea>
+<label for="audience">Clientèle visée</label><input id="audience" name="cible" maxlength="300" required>
+<label for="market">Marché ou pays visé</label><input id="market" name="marche" maxlength="200">
+<label for="goal">Votre objectif principal</label><textarea id="goal" name="objectif" maxlength="800" required></textarea>
+<label for="paypalRef">Référence de transaction PayPal</label><input id="paypalRef" name="reference" maxlength="120" required>
+<label for="buyerEmail">Votre adresse e-mail</label><input id="buyerEmail" name="email" type="email" maxlength="160" required>
+<button type="submit">Préparer l’envoi de mon brief</button>
+</form>
+<script>
+document.getElementById('ideaBriefForm').addEventListener('submit',function(event){
+ event.preventDefault();
+ const fields=[['Idée', 'idea'],['Clientèle visée','audience'],['Marché visé','market'],['Objectif','goal'],['Référence PayPal','paypalRef'],['E-mail client','buyerEmail']];
+ const body=fields.map(([label,id])=>label+' : '+document.getElementById(id).value.trim()).join('\\n\\n');
+ const subject=encodeURIComponent('Commande IdeaScore — brief client');
+ window.location.href='mailto:Cleanerfootprint@gmail.com?subject='+subject+'&body='+encodeURIComponent(body);
+});
+</script>
 <h2>Livrables inclus</h2><ul>
 <li>Relecture de votre idée, de votre cible et du problème visé.</li>
 <li>Analyse structurée des alternatives et des risques à tester.</li>
