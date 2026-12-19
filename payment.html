@@ -23,7 +23,7 @@
 document.getElementById('ideaBriefForm').addEventListener('submit',function(event){
  event.preventDefault();
  const fields=[['Idée', 'idea'],['Clientèle visée','audience'],['Marché visé','market'],['Objectif','goal'],['Référence PayPal','paypalRef'],['E-mail client','buyerEmail']];
- const body=fields.map(([label,id])=>label+' : '+document.getElementById(id).value.trim()).join('\\n\\n');
+ const body=fields.map(([label,id])=>label+' : '+document.getElementById(id).value.trim()).join('\n\n');
  const subject=encodeURIComponent('Commande IdeaScore — brief client');
  window.location.href='mailto:Cleanerfootprint@gmail.com?subject='+subject+'&body='+encodeURIComponent(body);
 });
